@@ -1,0 +1,15 @@
+.DS_Store
+__pycache__/
+*.pyc
+.Rhistory
+.RData
+.Rproj.user/
+.vscode/
+node_modules/
+*.sqlite
+*.zip
+*.jar
+*.fasta
+*.fna
+*.fastq*
+*.bam

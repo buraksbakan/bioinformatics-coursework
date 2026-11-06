@@ -1,0 +1,122 @@
+---
+title: "Task 3"
+author: "Burak Sertaç BAKAN 485902"
+date: "2025-10-22"
+output: html_document
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+```{r}
+library(ggthemes)
+library(car)
+library(ggpubr)
+library(rstatix)
+library(pwr)
+library(corrplot)
+library(ggplot2)
+library(ggfortify)
+library(multcompView)
+library(factoextra)
+library(tidyverse)
+library(ggrepel)
+library(outliers)
+library(readr)
+library(dplyr)
+```
+
+
+##Setting our working directory
+```{r}
+setwd("~/Desktop/Dersler/R and Statistics/Burak Sertaç Bakan Assignment/Data_Assign")
+
+```
+
+##Importing the file assigning the difference values to a vector and creating the histogram.
+
+
+```{r}
+event_times <- scan("event_times.txt")
+
+waiting_times <- diff(event_times)
+
+hist(waiting_times, probability = TRUE)
+
+```
+
+## Setting our parameters for the values and adjusting the type.
+
+```{r}
+theta1 = seq(0,5,0.001)
+alpha = 5
+lambda = 15
+n = as.numeric(length(waiting_times))
+y = mean(waiting_times) 
+
+```
+
+##Setting our prior density on the grid, and our %95 CI
+
+```{r}
+prior = dgamma(theta1, shape = alpha, rate = lambda)
+qgamma(c(0.025, 0.975), shape = alpha, rate = lambda)
+```
+
+## Plotting the prior with %95 CI
+
+```{r}
+plot(theta1,prior,type = 'l', col = 'darkviolet', xlim = range(theta1))
+abline(v= qgamma(c(0.025, 0.975),alpha, lambda),
+       col = "gold",lty= 2)
+
+```
+
+##Evaluating the likelihood, and defining our posterior value.
+
+```{r}
+likelihood = dgamma(n * y, shape= n, rate = theta1)
+
+posterior = dgamma(theta1,alpha + n, lambda + n * y )
+
+
+```
+
+##Plotting the posterior 
+
+```{r}
+plot(theta1,posterior,type = 'l', col = 'cyan', xlim = range(theta1))
+abline(v= qgamma(c(0.025, 0.975),alpha, lambda),
+       col = "black",lty= 2)
+
+```
+
+##Plotting the values on top of each other
+
+```{r}
+
+plot_continuous_posterior <- function(th,pr,like,post){
+  ymax = max(c(pr,post))
+  scaled_like = like * ymax / max(like)
+  
+  plot(th, pr, type = 'l', col = 'orange', xlim = range(th), ylim=c(0,ymax), ylab = '', yaxt = 'n')
+  
+  par(new = TRUE )
+  
+  plot(th, scaled_like, type = 'l', col = 'skyblue', xlim = range(th), ylim = c(0, ymax), ylab = '', yaxt = 'n')
+  
+  par(new = TRUE )
+  
+  plot(th, post, type = 'l', col = 'seagreen', xlim = range(th), ylim = c(0, ymax), ylab = '', yaxt = 'n')
+  
+  legend("topright", c("prior", "scaled likelihood", "posterior"), lty=1, col=c("orange", "skyblue", "seagreen"))
+}
+
+plot_continuous_posterior(theta1, prior, likelihood, posterior)
+```
+
+

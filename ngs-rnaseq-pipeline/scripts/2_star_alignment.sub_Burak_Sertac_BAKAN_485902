@@ -1,0 +1,65 @@
+#!/bin/bash
+##"MATLAB-sub2022v1"
+#PBS -N log_star_alignment
+#PBS -l select=1:ncpus=8:mpiprocs=4
+#PBS -q half_day
+#PBS -m abe 
+#PBS -M YOUR_EMAIL
+#PBS -l application=matlab
+#PBS -j oe
+#PBS -W sandbox=PRIVATE
+#PBS -k n
+ln -s $PWD $PBS_O_WORKDIR/$PBS_JOBID
+## Change to working directory
+cd $PBS_O_WORKDIR
+## Calculate number of CPUs
+export cpus=`cat $PBS_NODEFILE | wc -l`
+
+module use /apps2/modules/all
+module load STAR
+
+mkdir -p /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/genomeIndex
+
+STAR --runMode genomeGenerate\
+ --genomeDir /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/genomeIndex \
+ --genomeFastaFiles /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/flang.fasta\
+ --sjdbGTFfile /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/flang_gene_models_AUGUSTUS.gff\
+ --sjdbGTFfeatureExon CDS\
+ --sjdbOverhang 149
+
+for f1 in /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/rawReads/*_1.fq.gz
+do
+    f2="${f1%%_1.fq.gz}"
+    prefix=$(basename "$f2")
+
+    STAR --runThreadN 4 \
+      --genomeDir /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/genomeIndex \
+      --sjdbGTFfile /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/flang_gene_models_AUGUSTUS.gff \
+      --sjdbGTFfeatureExon CDS \
+      --sjdbOverhang 149 \
+      --outSAMtype BAM SortedByCoordinate \
+      --readFilesCommand zcat \
+      --readFilesIn \
+        /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/rawReads/${prefix}_1.fq.gz \
+        /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/rawReads/${prefix}_2.fq.gz \
+      --outFileNamePrefix ${prefix}
+
+    echo
+    echo
+done
+
+
+## Move BAM files together in the BAM folder inside the assignment directory
+mkdir -p /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/BAMs
+mv /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/*Aligned.sortedByCoord.out.bam \
+/path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/BAMs/
+
+## Move STAR log files to their designated folders
+mkdir -p /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/StarLogs
+mv /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/*.tab \
+/path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/StarLogs/
+mv /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/*.out \
+/path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/StarLogs/
+
+rm $PBS_O_WORKDIR/$PBS_JOBID
+#

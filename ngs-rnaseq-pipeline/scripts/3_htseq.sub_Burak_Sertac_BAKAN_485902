@@ -1,0 +1,45 @@
+#!/bin/bash
+##"MATLAB-sub2022v1"
+#PBS -l select=1:ncpus=8:mpiprocs=4
+#PBS -q six_hour
+#PBS -m abe 
+#PBS -M YOUR_EMAIL
+#PBS -l application=matlab
+#PBS -j oe
+#PBS -W sandbox=PRIVATE
+#PBS -k n
+ln -s $PWD $PBS_O_WORKDIR/$PBS_JOBID
+## Change to working directory
+cd $PBS_O_WORKDIR
+## Calculate number of CPUs
+export cpus=`cat $PBS_NODEFILE | wc -l`
+
+module use /apps2/modules/all
+module purge
+module load HTSeq/2.0.2-foss-2022a
+
+mkdir -p /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/HTSeq
+
+for f1 in /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/rawReads/*1.fq.gz
+do
+    f2="${f1%%_1.fq.gz}"
+
+    prefix=$(basename "$f2")
+
+
+htseq-count -s no -f bam -r pos -t CDS -i gene_id \
+/path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/BAMs/${prefix}Aligned.sortedByCoord.out.bam \
+/path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/flang_gene_models_AUGUSTUS.gff \
+> /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/HTSeq/${prefix}-htseq-count.txt
+
+
+
+echo
+echo
+
+done
+
+
+
+rm $PBS_O_WORKDIR/$PBS_JOBID
+#

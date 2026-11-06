@@ -1,0 +1,479 @@
+---
+title: Burak Sertaç Bakan Exploratory Data Analysis and Essential Statistics Using
+  R Assignment
+author: "Burak Sertaç BAKAN 485902"
+date: "2025-10-19"
+output: html_document
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+##Setting our working directory and installing all necessary libraries and some more.
+
+```{r}
+library(ggthemes)
+library(car)
+library(ggpubr)
+library(rstatix)
+library(pwr)
+library(corrplot)
+library(ggplot2)
+library(ggfortify)
+library(multcompView)
+library(factoextra)
+library(tidyverse)
+library(ggrepel)
+library(outliers)
+
+setwd("~/Desktop/Dersler/R and Statistics/Burak Sertaç Bakan Assignment/Data_Assign")
+
+```
+
+## Loading Our Data
+
+We name our data as ASP in our R environment as it is clearly stated in our assignment. Separated by commas, keeping our header and converting our strings characters as factors.
+
+Following our import we have to check if our tabular data has missing information hence we follow with our #is.na# function.
+
+```{r}
+
+ASP <- read.csv("ASP_DCAv2.csv", sep = ",", header = TRUE, stringsAsFactors = TRUE)
+
+na_asp_matrix <- is.na(ASP)
+table(na_asp_matrix)
+
+```
+
+We have detected that we have some missing values and we have to remove or ignore the missing data since it will create a bias with our results. Complete cases needs to be taken into consideration to achieve an unbiased statistical result.
+
+```{r}
+#Below written code will give us complete rows.
+asp_complete <- ASP[complete.cases(ASP),]
+
+#To detect and make a table for any purposes of missing values we could use the same function with slight adjustment
+
+asp_missing <- ASP[!complete.cases(ASP),]
+knitr::kable(asp_missing, caption = "Rows with missing values from asparagus dataset")
+
+```
+
+Correlation matrix is used for assessing the association between numeric values. We are going to select only numeric values from our data to make it a correlation matrix. Our numeric values are starting from 4th column to 12th.
+
+
+```{r}
+
+cor_matrix_asp <- cor(asp_complete[, 4:12])
+
+knitr::kable(round(cor_matrix_asp, 3), caption = "Correlation Matrix (4–12 Columns)")
+
+corrplot(cor_matrix_asp)
+
+```
+
+Following that we will continue with combining all sugars and ABA and its metabolites and add it as a new column.
+
+```{r}
+
+ASPext <- dplyr::mutate(asp_complete, sum_sugar = Fructose + Glucose + Sucrose, ABA_metab = ABA + DPA + PA + X7OH_ABA)
+
+```
+
+Individual box plots are made for each of the variables.
+
+```{r}
+#Boxplot for total sugar across Cultivar with AIR or DCA treatment
+ggplot(ASPext, aes(x= Treatment, y = sum_sugar , colour = Cultivar ))+
+    labs(x = "Treatment", y = "Total Sugar") + 
+    geom_boxplot(outlier.colour = "darkblue", )
+    ggtitle("Boxplot of Total Sugar Amount")    
+    
+#Boxplot for ABA and metabolites across Cultivar with AIR or DCA treatment
+ggplot(ASPext, aes(x= Treatment, y = ABA_metab, colour = Cultivar ))+
+    labs(x = "Treatment", y = "Total Metabolite Amount") +
+    geom_boxplot(outlier.colour = "darkblue")
+    ggtitle("Boxplot of Total Metabolite Amount")
+    
+#Boxplot for firmness across Cultivar with AIR or DCA treatment
+ggplot(ASPext, aes(x= Treatment, y = Firmness , colour = Cultivar ))+
+    labs(x = "Treatment", y = "Total Firmness") +
+    geom_boxplot(outlier.colour = "darkblue")
+    ggtitle("Boxplot of Total Firmness")
+    
+#Boxplot for moisture loss across Cultivar with AIR or DCA treatment
+ggplot(ASPext, aes(x= Treatment, y = Moisture.loss , colour = Cultivar ))+
+    labs(x = "Treatment", y = "Total Moisture Loss") + 
+    geom_boxplot(outlier.colour = "darkblue", )
+    ggtitle("Boxplot of Total Moisture Loss")
+    
+```
+
+##Outliers are shown by the color dark blue. Following that performing grubbs test for each variable would be beneficial to right away detect the highest or the lowest outlier based on the p-value.
+
+```{r}
+
+grubbs.test(ASPext$sum_sugar)
+grubbs.test(ASPext$ABA_metab)
+grubbs.test(ASPext$Moisture.loss)
+grubbs.test(ASPext$Firmness)
+
+```
+
+## Grubbs gives us an idea about the outlier but upon inspecting asp_complete and the one problematic sample named GM_DCA4 seems to be the outlier for the most variables especially for metabolites . Continuing the grubbs with histograms before and after removing GM_DCA4.
+
+```{r}
+
+
+before <- hist(x = ASPext$ABA, main = "Histogram of the filtered ABA values", 
+    xlab = "P (mg/L)", ylab = "Freq", col = "steelblue")
+
+ASPext <- ASPext[ASPext$Sample != "GM_DCA4",]
+
+
+after <- hist(x = ASPext$ABA, main = "Histogram of the filtered ABA after extreme value is removed", 
+    xlab = "P (mg/L)", ylab = "Freq", col = "steelblue")
+
+```
+
+
+##There is more of a normal distribution in ABA levels after removing GM_DCA4. Following that  
+
+```{r}
+#Sugar qq plot
+  ggplot(data = ASPext, aes(sample = sum_sugar)) +    
+  geom_qq() +                               
+  stat_qq_line() +                          
+  facet_wrap(Cultivar~Treatment,                   
+             labeller = label_both) + 
+  ggtitle("Sugar QQ plot")
+  theme_bw()
+
+#ABA_metab gg plot
+
+  ggplot(data = ASPext, aes(sample = ABA_metab)) +    
+  geom_qq() +                               
+  stat_qq_line() +                          
+  facet_wrap(Cultivar~Treatment,                   
+             labeller = label_both) +
+  ggtitle("ABA Metabolites QQ plot")
+  theme_bw()
+  
+  
+#Firmness qq plot
+
+  ggplot(data = ASPext, aes(sample = Firmness)) +    
+  geom_qq() +                               
+  stat_qq_line() +                          
+  facet_wrap(Cultivar~Treatment,                   
+             labeller = label_both) +
+  ggtitle("Firmness QQ plot")
+  theme_bw()
+    
+  
+#Lost Moisture qq plot
+  
+  ggplot(data = ASPext, aes(sample = Moisture.loss)) +    
+  geom_qq() +                               
+  stat_qq_line() +                          
+  facet_wrap(Cultivar~Treatment,                  
+             labeller = label_both) +  
+  ggtitle("Lost Moisture QQ plot")
+  theme_bw()
+
+```
+
+## Two way anova between variables compared to Cultivar * Treatment. Following that with the summary.
+
+```{r}
+
+sum_sugar_anova <-aov(sum_sugar~Cultivar*Treatment, data = ASPext )
+summary(sum_sugar_anova)
+
+
+ABA_metab_anova <-aov(ABA_metab~Cultivar*Treatment, data = ASPext )
+summary(ABA_metab_anova)
+
+Firmness_anova <-aov(Firmness~Cultivar*Treatment, data = ASPext )
+summary(Firmness_anova)
+
+
+moisture_loss_anova <-aov(Moisture.loss~Cultivar*Treatment, data = ASPext )
+summary(moisture_loss_anova)
+
+
+```
+
+##We have our significance values. Continuing that with our residual vs fitted and qq plots.
+
+```{r}
+
+plot(sum_sugar_anova,1)
+plot(ABA_metab_anova,1)
+plot(Firmness_anova,1)
+plot(moisture_loss_anova,1)
+
+plot(sum_sugar_anova,2)
+plot(ABA_metab_anova,2)
+plot(Firmness_anova,2)
+plot(moisture_loss_anova,2)
+
+
+```
+
+##ABA plot seems less normal compared to the other variables. So log transform is needed.
+
+```{r}
+
+ASPext <- ASPext %>%
+  mutate(log_ABA_metab = log10(ABA_metab + 1))
+
+log_ABA_metab_anova <-aov(log_ABA_metab~Cultivar*Treatment, data = ASPext )
+summary(log_ABA_metab_anova)
+
+
+plot(log_ABA_metab_anova,1)
+
+plot(log_ABA_metab_anova,2)
+
+```
+
+##Pairwise comparison for all values including log adjusted ABA
+
+```{r}
+tukey_sum_sugar <- TukeyHSD(sum_sugar_anova)
+tukey_log_ABA_metab <- TukeyHSD(log_ABA_metab_anova)
+tukey_Firmness <- TukeyHSD(Firmness_anova)
+tukey_moisture_loss <- TukeyHSD(moisture_loss_anova)
+```
+
+##Assigning standart deviation and mean to the summary. That will be used in
+
+```{r}
+
+summary_sugar <- ASPext %>%
+  group_by(Cultivar,Treatment) %>%
+  summarise(
+    mean_sum_sugar = mean(sum_sugar),
+    sd_sum_sugar   = sd(sum_sugar)
+    )
+
+
+summary_ABA_metab <- ASPext %>%
+  group_by(Cultivar,Treatment) %>%
+  summarise(
+    mean_ABA_metab = mean(log_ABA_metab),
+    sd_ABA_metab = sd(log_ABA_metab)
+    )
+
+
+summary_Firmness <- ASPext %>%
+  group_by(Cultivar,Treatment) %>%
+  summarise(
+    mean_Firmness = mean(Firmness),
+    sd_Firmness = sd(Firmness)
+    )
+
+summary_moisture_loss <- ASPext %>%
+  group_by(Cultivar,Treatment) %>%
+  summarise(
+    mean_moisture_loss = mean(Moisture.loss),
+    sd_moisture_loss = sd(Moisture.loss)
+    )
+
+```
+
+##Extracting group letters and creating barplots
+
+```{r}
+
+cld.list.sugar <- multcompLetters4(sum_sugar_anova, tukey_sum_sugar)
+cld.sugar <- as.data.frame.list(cld.list.sugar$`Cultivar:Treatment`)
+summary_sugar$cld.sugar <- cld.sugar$Letters
+
+#Sugar
+theme_set(theme_classic())
+ggplot(summary_sugar, aes(Cultivar, mean_sum_sugar, fill = Treatment)) + 
+  geom_bar(stat = "identity", position = position_dodge(width = 0.9)) +
+  geom_errorbar(aes(ymin = mean_sum_sugar - sd_sum_sugar, ymax= mean_sum_sugar + sd_sum_sugar), width = 0.2, position = position_dodge(width = 0.9)) +
+  labs(x = "Cultivar", y = "Total Sugar") +
+  geom_text(aes(label = cld.sugar, y = mean_sum_sugar + sd_sum_sugar ), vjust = -0.5,
+            position = position_dodge(width=0.9), size = 5) +
+
+    theme(axis.title.x = element_text(vjust = 0.5, face = "bold"),
+          axis.title.y = element_text(vjust = 0.5,  face = "bold"), 
+          axis.text.x = element_text(angle=60, hjust=1)) 
+
+
+cld.list.ABA.metab <- multcompLetters4(ABA_metab_anova, tukey_log_ABA_metab)
+cld.ABA.metab <- as.data.frame.list(cld.list.ABA.metab$`Cultivar:Treatment`)
+summary_ABA_metab$cld.ABA.metab <- cld.ABA.metab$Letters
+
+#ABA metabolites
+theme_set(theme_classic())
+ggplot(summary_ABA_metab, aes(Cultivar, mean_ABA_metab, fill = Treatment)) + 
+  geom_bar(stat = "identity", position = position_dodge(width = 0.9)) +
+  geom_errorbar(aes(ymin = mean_ABA_metab - sd_ABA_metab, ymax= mean_ABA_metab + sd_ABA_metab), width = 0.2, position = position_dodge(width = 0.9)) +
+  labs(x = "Cultivar", y = "Total Metabolites") +
+  geom_text(aes(label = cld.ABA.metab, y = mean_ABA_metab + sd_ABA_metab ), vjust = -0.5,
+            position = position_dodge(width=0.9), size = 5) +
+
+    theme(axis.title.x = element_text(vjust = 0.5, face = "bold"),
+          axis.title.y = element_text(vjust = 0.5,  face = "bold"), 
+          axis.text.x = element_text(angle=60, hjust=1)) 
+
+
+#Firmness
+
+cld.list.Firmness <- multcompLetters4(Firmness_anova, tukey_Firmness)
+cld.Firmness <- as.data.frame.list(cld.list.Firmness$`Cultivar:Treatment`)
+summary_Firmness$cld.Firmness <- cld.Firmness$Letters
+
+
+theme_set(theme_classic())
+ggplot(summary_Firmness, aes(Cultivar, mean_Firmness, fill = Treatment)) + 
+  geom_bar(stat = "identity", position = position_dodge(width = 0.9)) +
+  geom_errorbar(aes(ymin = mean_Firmness - sd_Firmness, ymax= mean_Firmness + sd_Firmness), width = 0.2, position = position_dodge(width = 0.9)) +
+  labs(x = "Cultivar", y = "Total Firmness") +
+  geom_text(aes(label = cld.Firmness, y = mean_Firmness + sd_Firmness ), vjust = -0.5,
+            position = position_dodge(width=0.9), size = 5) +
+
+    theme(axis.title.x = element_text(vjust = 0.5, face = "bold"),
+          axis.title.y = element_text(vjust = 0.5,  face = "bold"), 
+          axis.text.x = element_text(angle=60, hjust=1)) 
+
+#Moisture
+
+cld.list.moisture.loss <- multcompLetters4(moisture_loss_anova, tukey_moisture_loss)
+cld.moisture.loss <- as.data.frame.list(cld.list.moisture.loss$`Cultivar:Treatment`)
+summary_moisture_loss$cld.moisture.loss <- cld.moisture.loss$Letters
+
+
+theme_set(theme_classic())
+ggplot(summary_moisture_loss, aes(Cultivar, mean_moisture_loss, fill = Treatment)) + 
+  geom_bar(stat = "identity", position = position_dodge(width = 0.9)) +
+  geom_errorbar(aes(ymin = mean_moisture_loss - sd_moisture_loss, ymax= mean_moisture_loss + sd_moisture_loss), width = 0.2, position = position_dodge(width = 0.9)) +
+  labs(x = "Cultivar", y = "Total Moisture") +
+  geom_text(aes(label = cld.moisture.loss, y = mean_moisture_loss + sd_moisture_loss ), vjust = -0.5,
+            position = position_dodge(width=0.9), size = 5) +
+
+    theme(axis.title.x = element_text(vjust = 0.5, face = "bold"),
+          axis.title.y = element_text(vjust = 0.5,  face = "bold"), 
+          axis.text.x = element_text(angle=60, hjust=1)) 
+```
+
+##Scaling
+
+```{r message=TRUE, warning=TRUE}
+
+sam <- row.names(asp_complete)
+varb <- colnames(asp_complete) 
+
+numeric_values_ASP <- asp_complete %>% select(where(is.numeric))
+
+scaled_ASP <- scale(numeric_values_ASP, center = TRUE, scale=TRUE)
+
+pca_ASP <- prcomp(scaled_ASP, retx = TRUE, center = TRUE, scale = FALSE)
+
+```
+
+##Function for PCA
+
+```{r}
+pcfun <- function(data, var1, var2,group, perc1, perc2, title) {
+  data = as.data.frame(data)
+  theme_set(theme_bw())
+  ggplot(data, aes_string(x = var1, y = var2))+ 
+    geom_point(aes(color= asp_complete$Cultivar))+
+    geom_text_repel(aes(label = rownames(data)), min.segment.length=1, max.overlaps=nrow(data)) +
+    xlab(paste("PC1:", perc1, "%")) +
+    ylab(paste("PC2:", perc2, "%")) +
+    ggtitle(paste("PCA plot for", title ))+ 
+    theme_bw() + theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank())
+}
+```
+
+##PCA scores, loadings variance and plotting
+
+```{r}
+
+SC <- pca_ASP$x
+LD <- pca_ASP$rotation
+EV <- pca_ASP$sdev^2
+
+plot(SC[,1], SC[,2], xlab="PC1", ylab="PC2", main="PCA score plot")
+text(SC[,1], SC[,2], sam)
+
+```
+
+##Percentage variance for PCs
+
+```{r}
+
+variance <-c()
+for (i in 1:length(EV)) {
+  vc <- 100*EV[i]/sum(EV)
+  cat(paste("\n", "The % variance for PC", i, "is:", round(vc, digits=2)))
+  variance = c(variance, vc)
+  variance<-round(variance, digits=2)
+}
+print(variance)
+
+
+pcfun(SC, "PC1", "PC2", "Cultivar", variance[1], variance[2], "Mean-centred data" )
+```
+
+
+##K means clusters
+##scaled
+```{r}
+
+k_ASP_scaled <- scale(x = numeric_values_ASP, center = TRUE, scale = TRUE)
+
+fviz_nbclust(k_ASP_scaled, kmeans, "wss", k.max=7)
+
+set.seed(220900)
+n.centers <- 5
+km.results.scaled <- kmeans(x = k_ASP_scaled, centers = n.centers, iter.max = 10, nstart = 25)
+
+print(km.results)
+
+```
+
+##unscaled
+
+```{r}
+
+pca_ASP_unscaled <- prcomp( x = numeric_values_ASP, scale = FALSE, center = FALSE)
+
+fviz_nbclust(pca_ASP_unscaled$x, kmeans, "wss", k.max=7)
+
+set.seed(220900)
+n.centers <- 5
+km.results.unscaled <- kmeans(x = pca_ASP_unscaled$x, centers = n.centers, iter.max = 10, nstart = 25)
+
+print(km.results)
+
+```
+
+##K means clustering on scaled data
+
+```{r}
+ind.coord <- as.data.frame(get_pca_ind(pca_ASP_unscaled)$coord)
+ind.coord$cluster <- factor(km.results.scaled$cluster)
+ind.coord <- cbind(asp_complete[, 1:3], ind.coord)
+ggscatter(ind.coord, x = "Dim.1", y = "Dim.2", color = "cluster", palette = "npg", 
+          ellipse = TRUE, ellipse.type = "convex",  shape = "Cultivar", size = 3,  
+          legend = "right", ggtheme = theme_bw(), 
+          xlab = "Dim 1",
+          ylab = "Dim 2") +
+  stat_mean(aes(color = cluster), size = 3)
+  facet_wrap(~ Treatment)
+#
+#I couldnt fix this bit
+#  
+```
+
+

@@ -1,0 +1,160 @@
+#!/bin/bash
+##
+## MATLAB submission script for PBS on CR2 
+## ------------------------------------------
+##
+##"MATLAB-sub2022v1"
+## Follow the 6 steps below to configure your job
+## 
+## STEP 1:
+##
+## Enter a job name after the -N on the line below:
+##
+#PBS -N log_variant_calling
+##
+## STEP 2:
+##
+## Select the number of cpus/cores required by modifying the #PBS -l select line below
+##
+## Normally you select cpus in chunks of 16 cpus
+## The Maximum value for ncpus is 16 and mpiprocs MUST be the same value as ncpus.
+##
+## PLEASE NOTE
+## ===========
+## The standard matlab application does not run on more than one node
+## This select line must not be altered
+##
+#PBS -l select=1:ncpus=8:mpiprocs=4
+##
+## STEP 3:
+##
+## Select the correct queue by modifying the #PBS -q line below
+##
+## half_hour	-  30 minutes
+## one_hour	-   1 hour
+## three_hour   -   3 hours
+## six_hour     -   6 hours
+## half_day	-  12 hours
+## one_day	-  24 hours
+## two_day	-  48 hours
+## five_day	- 120 hours
+## ten_day	- 240 hours (by special arrangement)
+##
+#PBS -q half_day
+##
+## STEP 4:
+##
+## Replace the YOUR_EMAIL email address
+## with your Cranfield email address on the #PBS -M line below:
+## Your email address is NOT your username
+##
+#PBS -m abe 
+#PBS -M YOUR_EMAIL
+##
+## ====================================
+## DO NOT CHANGE THE LINES BETWEEN HERE
+## ====================================
+#PBS -l application=matlab
+#PBS -j oe
+#PBS -W sandbox=PRIVATE
+#PBS -k n
+ln -s $PWD $PBS_O_WORKDIR/$PBS_JOBID
+## Change to working directory
+cd $PBS_O_WORKDIR
+## Calculate number of CPUs
+export cpus=`cat $PBS_NODEFILE | wc -l`
+
+module use /apps2/modules/all
+module purge
+module load GATK
+module load SAMtools
+module load snpEff
+
+mkdir -p /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/gatk_variant
+mkdir -p flang_annotation
+mkdir -p tmp
+
+
+samtools faidx flang.fasta
+gatk CreateSequenceDictionary -R flang.fasta -O flang.dict
+
+for BAM in /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/BAMs/*Aligned.sortedByCoord.out.bam
+do
+prefix=$(basename $BAM Aligned.sortedByCoord.out.bam)
+
+gatk HaplotypeCaller \
+ --reference flang.fasta \
+ --input $BAM \
+ --output /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/gatk_variant/${prefix}.gatk.raw.vcf \
+ --ploidy 1
+
+gatk SelectVariants \
+ --variant /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/gatk_variant/${prefix}.gatk.raw.vcf \
+ --select-type SNP \
+ --output /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/gatk_variant/${prefix}.gatk.snps.raw.vcf
+
+gatk SelectVariants \
+ --variant /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/gatk_variant/${prefix}.gatk.raw.vcf \
+ --select-type INDEL \
+ --output /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/gatk_variant/${prefix}.gatk.indels.raw.vcf
+
+gatk VariantFiltration \
+ --variant /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/gatk_variant/${prefix}.gatk.snps.raw.vcf \
+ -filter "QD < 2.0" --filter-name "QD2" \
+ -filter "QUAL < 30.0" --filter-name "QUAL30" \
+ -filter "SOR > 3.0" --filter-name "SOR3" \
+ -filter "FS > 60.0" --filter-name "FS60" \
+ -filter "MQ < 40.0" --filter-name "MQ40" \
+ -filter "MQRankSum < -12.5" --filter-name "MQRankSum-12.5" \
+ -filter "ReadPosRankSum < -8.0" --filter-name "RPRS-8" \
+ --output /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/gatk_variant/${prefix}.gatk.snps.filtered.vcf
+
+gatk VariantFiltration \
+ --variant /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/gatk_variant/${prefix}.gatk.indels.raw.vcf \
+ -filter "QD < 2.0" --filter-name "QD2" \
+ -filter "QUAL < 30.0" --filter-name "QUAL30" \
+ -filter "FS > 200.0" --filter-name "FS200" \
+ -filter "ReadPosRankSum < -20.0" --filter-name "RPRS-20" \
+ --output /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/gatk_variant/${prefix}.gatk.indels.filtered.vcf
+
+gatk SelectVariants \
+ --variant /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/gatk_variant/${prefix}.gatk.snps.filtered.vcf \
+ --exclude-filtered \
+ --output /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/gatk_variant/${prefix}.gatk.snps.pass.vcf
+
+gatk SelectVariants \
+ --variant /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/gatk_variant/${prefix}.gatk.indels.filtered.vcf \
+ --exclude-filtered \
+ --output /path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/gatk_variant/${prefix}.gatk.indels.pass.vcf
+
+snpEff flang \
+ -v gatk_variant/${prefix}.gatk.snps.pass.vcf \
+ -dataDir flang_annotation \
+ -Djava.io.tmpdir=tmp \
+ -s gatk_variant/${prefix}.snps.summary.html \
+ > gatk_variant/${prefix}.gatk.snps.anno.vcf
+
+snpEff flang \
+ -v gatk_variant/${prefix}.gatk.indels.pass.vcf \
+ -dataDir flang_annotation \
+ -Djava.io.tmpdir=tmp \
+ -s gatk_variant/${prefix}.indels.summary.html \
+ > gatk_variant/${prefix}.gatk.indels.anno.vcf
+
+SNPEFF_DIR=/path/to/home/NGS_Assignment/I-BIX-NGS_dataForAssignment_flang/flang_annotation
+
+    GENOME_ID=flang
+
+    snpEff \
+      -dataDir "$SNPEFF_DIR" \
+      -v "$GENOME_ID" \
+      gatk_variant/${prefix}.gatk.snps.filtered.vcf \
+      > gatk_variant/${prefix}.gatk.snps.filtered.anno.vcf
+
+
+
+done
+
+
+rm $PBS_O_WORKDIR/$PBS_JOBID
+#

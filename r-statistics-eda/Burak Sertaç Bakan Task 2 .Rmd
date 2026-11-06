@@ -1,0 +1,103 @@
+---
+title: "Task 2 Hadley Centre Central England"
+author: "Burak Sertaç BAKAN 485902"
+date: "2025-10-22"
+output: html_document
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(ggthemes)
+library(car)
+library(ggpubr)
+library(rstatix)
+library(pwr)
+library(corrplot)
+library(ggplot2)
+library(ggfortify)
+library(multcompView)
+library(factoextra)
+library(tidyverse)
+library(ggrepel)
+library(outliers)
+library(readr)
+library(dplyr)
+
+```
+
+```{r}
+setwd("~/Desktop/Dersler/R and Statistics/Burak Sertaç Bakan Assignment/Data_Assign")
+```
+
+#Reading our data
+
+```{r}
+library(readr)
+temperature_data <- read_table("MCET_2025.txt",skip = 4 )
+
+plot(temperature_data$Annual)
+
+temperature_data_fixed <- temperature_data[-367, ]
+
+plot(temperature_data_fixed$Year, temperature_data_fixed$Annual,
+     main = "Central England Annual Mean Temperatures (1659–2024)",
+     xlab = "Years",
+     ylab = "Annual Mean Temperature (°C)",
+     col = "darkviolet"
+)
+
+outliers_temp <- temperature_data_fixed %>%
+  group_by(Year) %>%
+  identify_outliers(Annual)
+
+print(outliers_temp)
+
+
+```
+
+##Plotting with with span compared to our data
+
+```{r}
+ggplot(temperature_data_fixed,aes(x= Year, y= Annual))+
+  geom_point(color = "darkgreen", size =1)+
+  labs(title = "Central England Annual Mean Temperatures (1659–2024)", x = "YEAR", y = "Annual Mean Temperature (°C)")+
+  geom_smooth(method = "loess", span = 0.02732240437, color = "darkblue")+ #10/366 ten year span
+  geom_smooth(method = "loess", span = 0.5, color = "yellow") #overall long trend
+  ggtitle("10 year moving average vs Overall trend ")
+  
+```
+
+##Filtering based on 1981-2010 taking the mean and assigning colors based on the mean
+
+```{r}
+X1981_2010 <- temperature_data_fixed %>%
+  filter(Year >= 1981 & Year <= 2010) 
+
+mean_X1981_2010 <- mean(X1981_2010$Annual)
+
+temperature_data_fixed <- temperature_data_fixed %>%
+  mutate(Diff = Annual- mean_X1981_2010)
+
+temperature_data_fixed$Color <- NA
+
+for (i in 1:nrow(temperature_data_fixed)) {
+  if (temperature_data_fixed$Diff[i] <= 0 ) {
+    temperature_data_fixed$Color[i] <- "blue"
+  }
+ else (temperature_data_fixed$Color[i] <- "red")
+}
+
+
+ggplot(temperature_data_fixed, aes(x= Year , y = Diff))+
+  geom_point(colour = temperature_data_fixed$Color)+
+  geom_smooth(method = "loess", span = 0.5, colour ="gold")
+  labs(title = "Central England Annual Mean Temperatures (1659–2024)", x = "YEAR", y = "Mean Difference Compared to 1981-2010 average" )
+  
+  
+  
+```
