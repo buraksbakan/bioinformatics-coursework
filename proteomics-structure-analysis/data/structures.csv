@@ -1,0 +1,119 @@
+﻿Ligand Atoms,Interacting Molecule,Residue,Atoms,Interaction Type,Distance (Å)
+O4B,Amine oxidase [flavin-containing] B,GLY_11,CA,"Van der Waals clash, Weak polar",3.21
+O5B,Amine oxidase [flavin-containing] B,GLY_13,CA,"Weak hydrogen bond, Weak polar",3.44
+O1P,Amine oxidase [flavin-containing] B,ILE_14,N,Polar,3.41
+O1P,Amine oxidase [flavin-containing] B,SER_15,N,"Van der Waals clash, Hydrogen bond, Polar",2.89
+O2P,Amine oxidase [flavin-containing] B,SER_15,CB,Weak polar,3.45
+O1P,Amine oxidase [flavin-containing] B,SER_15,CB,"Van der Waals clash, Weak polar",3.17
+C2A,Amine oxidase [flavin-containing] B,LEU_33,O,Weak polar,3.35
+O3B,Amine oxidase [flavin-containing] B,GLU_34,OE1,"Van der Waals clash, Hydrogen bond, Polar",2.73
+C1B,Amine oxidase [flavin-containing] B,GLU_34,OE1,"Weak hydrogen bond, Weak polar",3.46
+O3B,Amine oxidase [flavin-containing] B,GLU_34,CD,Van der Waals,3.22
+O2B,Amine oxidase [flavin-containing] B,GLU_34,OE2,"Van der Waals clash, Hydrogen bond, Polar",2.62
+O3B,Amine oxidase [flavin-containing] B,GLU_34,OE2,"Van der Waals, Hydrogen bond, Polar",3.08
+"C4A, C5A, C8A, N7A, N9A",Amine oxidase [flavin-containing] B,ALA_35,CB,Carbon-pi,4
+N3A,Amine oxidase [flavin-containing] B,ALA_35,N,Van der Waals,3.16
+O2B,Amine oxidase [flavin-containing] B,ARG_36,NH1,"Van der Waals clash, Hydrogen bond, Polar",2.96
+O1A,Amine oxidase [flavin-containing] B,GLY_41,CA,"Weak hydrogen bond, Weak polar",3.43
+O3B,Amine oxidase [flavin-containing] B,GLY_41,CA,"Van der Waals, Weak polar",3.28
+C8M,Amine oxidase [flavin-containing] B,ARG_42,O,Weak polar,3.42
+O4',Amine oxidase [flavin-containing] B,ARG_42,CB,Weak hydrogen bond,3.69
+O3P,Amine oxidase [flavin-containing] B,ARG_42,NH2,"Van der Waals, Hydrogen bond, Polar",3.12
+O1A,Amine oxidase [flavin-containing] B,ARG_42,N,"Van der Waals clash, Hydrogen bond, Polar",2.72
+O2',Amine oxidase [flavin-containing] B,ARG_42,O,Polar,3.31
+O2A,Amine oxidase [flavin-containing] B,ARG_42,NE,"Van der Waals clash, Hydrogen bond, Polar",2.82
+O2A,Amine oxidase [flavin-containing] B,ARG_42,CG,Weak hydrogen bond,3.5
+C9,Amine oxidase [flavin-containing] B,ARG_42,CB,Hydrophobic,4.46
+C8M,Amine oxidase [flavin-containing] B,ARG_42,CB,Hydrophobic,4.35
+O4',Amine oxidase [flavin-containing] B,THR_43,CG2,Weak hydrogen bond,3.7
+C7M,Amine oxidase [flavin-containing] B,LEU_56,O,Weak hydrogen bond,3.77
+N5,Amine oxidase [flavin-containing] B,GLY_58,CA,"Weak hydrogen bond, Weak polar",3.4
+C9A,Amine oxidase [flavin-containing] B,GLY_58,CA,Van der Waals,3.46
+C4X,Amine oxidase [flavin-containing] B,GLY_58,CA,Van der Waals clash,3.31
+C10,Amine oxidase [flavin-containing] B,GLY_58,CA,Van der Waals,3.46
+O2',Amine oxidase [flavin-containing] B,GLY_58,CA,Weak hydrogen bond,3.64
+O4,Amine oxidase [flavin-containing] B,SER_59,N,"Hydrogen bond, Polar",3.3
+C4,Amine oxidase [flavin-containing] B,SER_59,N,Van der Waals,3.34
+O4,Amine oxidase [flavin-containing] B,TYR_60,N,"Van der Waals clash, Hydrogen bond, Polar",2.84
+O4,Amine oxidase [flavin-containing] B,TYR_60,CB,Weak polar,3.43
+N3,Amine oxidase [flavin-containing] B,TYR_60,O,"Van der Waals clash, Hydrogen bond, Polar",2.86
+C2,Amine oxidase [flavin-containing] B,TYR_60,O,Carbonyl,3.59
+O4,Amine oxidase [flavin-containing] B,TYR_60,CD1,"Van der Waals clash, Weak hydrogen bond, Weak polar",3.1
+N1A,Amine oxidase [flavin-containing] B,PRO_234,CA,Weak hydrogen bond,3.63
+N1A,Amine oxidase [flavin-containing] B,VAL_235,N,"Van der Waals clash, Hydrogen bond, Polar",2.87
+N6A,Amine oxidase [flavin-containing] B,VAL_235,O,"Hydrogen bond, Polar",3.29
+C5B,Amine oxidase [flavin-containing] B,ALA_263,O,"Weak hydrogen bond, Weak polar",3.49
+"C4A, C5A, C8A, N7A, N9A",Amine oxidase [flavin-containing] B,ILE_264,CG2,Carbon-pi,3.48
+"C4A, C5A, C8A, N7A, N9A",Amine oxidase [flavin-containing] B,ILE_264,CB,Carbon-pi,4.31
+O4B,Amine oxidase [flavin-containing] B,ILE_264,CG2,"Weak hydrogen bond, Weak polar",3.45
+C7M,Amine oxidase [flavin-containing] B,VAL_294,CG1,Hydrophobic,4.4
+C7M,Amine oxidase [flavin-containing] B,LYS_296,CB,Hydrophobic,3.96
+C7M,Amine oxidase [flavin-containing] B,LYS_296,CD,Hydrophobic,3.86
+C7M,Amine oxidase [flavin-containing] B,LYS_296,CG,Hydrophobic,4.48
+C7M,Amine oxidase [flavin-containing] B,PHE_343,CE2,Hydrophobic,4.37
+C6,Amine oxidase [flavin-containing] B,PHE_343,CZ,Hydrophobic,4.44
+C6,Amine oxidase [flavin-containing] B,PHE_343,CE2,Hydrophobic,4.22
+C8M,Amine oxidase [flavin-containing] B,TRP_388,"CD2,CE2,CE3,CH2,CZ2,CZ3",Carbon-pi,3.72
+C8M,Amine oxidase [flavin-containing] B,TRP_388,"CD1,CD2,CE2,CG,NE1",Carbon-pi,3.39
+C8M,Amine oxidase [flavin-containing] B,TRP_388,CG,Hydrophobic,3.76
+C8M,Amine oxidase [flavin-containing] B,TRP_388,CD2,Hydrophobic,3.53
+C8M,Amine oxidase [flavin-containing] B,TRP_388,CH2,Hydrophobic,4.37
+C8M,Amine oxidase [flavin-containing] B,TRP_388,CZ3,Hydrophobic,4.48
+C8M,Amine oxidase [flavin-containing] B,TRP_388,CE3,Hydrophobic,4.11
+C8M,Amine oxidase [flavin-containing] B,TRP_388,CZ2,Hydrophobic,3.86
+C8M,Amine oxidase [flavin-containing] B,TRP_388,CE2,Van der Waals clash,3.39
+"C4A, C5A, C8A, N7A, N9A",Amine oxidase [flavin-containing] B,TYR_393,"CD1,CD2,CE1,CE2,CG,CZ",", ",5.16
+C2B,Amine oxidase [flavin-containing] B,TYR_393,O,"Weak hydrogen bond, Weak polar",3.43
+C8A,Amine oxidase [flavin-containing] B,TYR_393,O,Weak hydrogen bond,3.61
+N7A,Amine oxidase [flavin-containing] B,TYR_393,CD2,"Weak hydrogen bond, Aromatic",3.63
+C9,Amine oxidase [flavin-containing] B,CYS_397,SG,Van der Waals,3.55
+C9,Amine oxidase [flavin-containing] B,CYS_397,CB,Hydrophobic,4.31
+C7,Amine oxidase [flavin-containing] B,CYS_397,CB,Hydrophobic,4.35
+C8,Amine oxidase [flavin-containing] B,CYS_397,SG,Van der Waals clash,3.19
+C8,Amine oxidase [flavin-containing] B,CYS_397,CB,Hydrophobic,3.76
+C8M,Amine oxidase [flavin-containing] B,CYS_397,SG,"Van der Waals clash, Weak polar",2.31
+C8M,Amine oxidase [flavin-containing] B,CYS_397,CB,"Van der Waals clash, Hydrophobic",3.25
+C8,Amine oxidase [flavin-containing] B,TYR_398,CD1,Hydrophobic,4.25
+C5X,Amine oxidase [flavin-containing] B,TYR_398,CD1,Van der Waals clash,3.37
+C9,Amine oxidase [flavin-containing] B,TYR_398,CD1,Hydrophobic,4.26
+C6,Amine oxidase [flavin-containing] B,TYR_398,CD1,"Van der Waals clash, Hydrophobic",3.35
+C6,Amine oxidase [flavin-containing] B,TYR_398,CG,Hydrophobic,4.39
+C6,Amine oxidase [flavin-containing] B,TYR_398,CE1,Hydrophobic,3.73
+C7,Amine oxidase [flavin-containing] B,TYR_398,CD1,Hydrophobic,3.83
+C7,Amine oxidase [flavin-containing] B,TYR_398,CE1,Hydrophobic,4.38
+N10,Amine oxidase [flavin-containing] B,TYR_398,CB,Weak hydrogen bond,3.92
+O2P,Amine oxidase [flavin-containing] B,GLY_425,CA,"Van der Waals, Weak hydrogen bond, Weak polar",3.25
+O2P,Amine oxidase [flavin-containing] B,THR_426,N,"Van der Waals clash, Hydrogen bond, Polar",2.74
+O3',Amine oxidase [flavin-containing] B,THR_426,CG2,"Weak hydrogen bond, Weak polar",3.43
+O3',Amine oxidase [flavin-containing] B,GLY_434,C,Van der Waals,3.23
+O3',Amine oxidase [flavin-containing] B,GLY_434,O,"Van der Waals clash, Hydrogen bond, Polar",2.76
+C1',Amine oxidase [flavin-containing] B,GLY_434,O,"Van der Waals, Weak hydrogen bond, Weak polar",3.3
+O3',Amine oxidase [flavin-containing] B,TYR_435,O,Polar,3.42
+O2,Amine oxidase [flavin-containing] B,TYR_435,CB,Weak polar,3.34
+O2,Amine oxidase [flavin-containing] B,TYR_435,CA,Weak polar,3.49
+O2,Amine oxidase [flavin-containing] B,MET_436,CG,"Weak hydrogen bond, Weak polar",3.47
+O2,Amine oxidase [flavin-containing] B,MET_436,N,"Van der Waals clash, Hydrogen bond, Polar",2.78
+N5,Amine oxidase [flavin-containing] B,SAG_601,C18,"Weak hydrogen bond, Weak polar",3.48
+O4,Amine oxidase [flavin-containing] B,SAG_601,N21,Polar,3.43
+C4,Amine oxidase [flavin-containing] B,SAG_601,C19,Van der Waals,3.41
+O4,Amine oxidase [flavin-containing] B,SAG_601,C19,Carbonyl,3.49
+C4,Amine oxidase [flavin-containing] B,SAG_601,O20,"Van der Waals clash, Carbonyl",3
+C2,Amine oxidase [flavin-containing] B,SAG_601,O20,Carbonyl,3.53
+N3,Amine oxidase [flavin-containing] B,SAG_601,O20,Polar,3.25
+C4X,Amine oxidase [flavin-containing] B,SAG_601,O20,Van der Waals clash,3.05
+C3B,Amine oxidase [flavin-containing] B,HOH_724,O,"Weak hydrogen bond, Weak polar",3.41
+O2A,Amine oxidase [flavin-containing] B,HOH_724,O,"Van der Waals clash, Hydrogen bond, Polar",2.64
+O5',Amine oxidase [flavin-containing] B,HOH_752,O,"Van der Waals, Hydrogen bond, Polar",3.1
+O1A,Amine oxidase [flavin-containing] B,HOH_752,O,"Van der Waals clash, Hydrogen bond, Polar",2.7
+O4',Amine oxidase [flavin-containing] B,HOH_752,O,"Van der Waals clash, Hydrogen bond, Polar",2.83
+O1P,Amine oxidase [flavin-containing] B,HOH_753,O,"Van der Waals clash, Hydrogen bond, Polar",2.69
+O5B,Amine oxidase [flavin-containing] B,HOH_753,O,Polar,3.39
+O2,Amine oxidase [flavin-containing] B,HOH_786,O,"Van der Waals clash, Hydrogen bond, Polar",2.72
+N7A,Amine oxidase [flavin-containing] B,HOH_813,O,"Van der Waals clash, Hydrogen bond, Polar",2.75
+N6A,Amine oxidase [flavin-containing] B,HOH_813,O,"Van der Waals clash, Hydrogen bond, Polar",2.77
+O3B,Amine oxidase [flavin-containing] B,HOH_818,O,"Van der Waals clash, Hydrogen bond, Polar",2.95
+N5,Amine oxidase [flavin-containing] B,HOH_829,O,"Van der Waals clash, Hydrogen bond, Polar",2.77
+C6,Amine oxidase [flavin-containing] B,HOH_829,O,Weak polar,3.38
+O4,Amine oxidase [flavin-containing] B,HOH_829,O,"Van der Waals, Hydrogen bond, Polar",3.06
+O2P,Amine oxidase [flavin-containing] B,HOH_927,O,"Van der Waals, Hydrogen bond, Polar",3.08
+O3P,Amine oxidase [flavin-containing] B,HOH_927,O,"Van der Waals clash, Hydrogen bond, Polar",2.9
