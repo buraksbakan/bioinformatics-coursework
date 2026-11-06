@@ -6,4 +6,4 @@ Structure-based analysis of ligand binding to human monoamine oxidase B (amine o
 - `data/structures.csv`: ligand-residue interactions (atoms, interaction type, distance in Å)
 - `report/`: press-release style write-up
 
-This part was done with web/GUI structure tools, so there is no code.
+No analysis code for this part; it is based on structure data and visualisations.
